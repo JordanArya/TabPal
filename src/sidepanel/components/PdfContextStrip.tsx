@@ -1,14 +1,13 @@
 import React, { useRef } from 'react';
 import type { LoadedPdfDocument, PendingTabPdf } from '../../domain/types';
 import { formatFileSize } from '../../infrastructure/pdf/pdfValidation';
-import { CheckCircle2, FileText, RefreshCw, Upload } from './Icons';
+import { CheckCircle2, FileText } from './Icons';
 
 interface PdfContextStripProps {
   loadedPdf: LoadedPdfDocument | null;
   pendingTabPdf: PendingTabPdf | null;
   pdfLoadError: string | null;
   isDetectingPdf: boolean;
-  isSending: boolean;
   isBusy: boolean;
   isPdfSynced: boolean;
   activeProviderLabel: string;
@@ -23,7 +22,6 @@ export function PdfContextStrip({
   pendingTabPdf,
   pdfLoadError,
   isDetectingPdf,
-  isSending,
   isBusy,
   isPdfSynced,
   activeProviderLabel,
@@ -45,7 +43,7 @@ export function PdfContextStrip({
   };
 
   return (
-    <div className="px-3 py-2">
+    <div className="px-[12px] pt-[12px] pb-[8px]">
       <input
         ref={fileInputRef}
         type="file"
@@ -55,12 +53,15 @@ export function PdfContextStrip({
       />
 
       {pendingTabPdf && (
-        <div className="mb-2 flex items-center justify-between gap-2 rounded-lg border border-sky-500/30 bg-sky-500/10 px-2.5 py-2">
+        <div className="mb-2 flex items-center justify-between gap-2 rounded-[8px] border border-[var(--banner-border)] bg-[var(--banner-bg)] px-2.5 py-2">
           <div className="min-w-0">
-            <p className="truncate text-xs font-medium text-sky-100">
+            <p
+              title={pendingTabPdf.fileName}
+              className="truncate text-[12px] font-medium text-[var(--text-primary)]"
+            >
               Read {pendingTabPdf.fileName}?
             </p>
-            <p className="truncate text-[11px] text-sky-300/80">
+            <p className="truncate text-[11px] text-[var(--text-muted)]">
               Grants one-time read access to {pendingTabPdf.displayOrigin}
             </p>
           </div>
@@ -70,7 +71,7 @@ export function PdfContextStrip({
                 type="button"
                 onClick={onDismissPendingTabPdf}
                 disabled={isDetectingPdf}
-                className="rounded-md border border-slate-700 px-2 py-1 text-[11px] text-slate-300 hover:bg-slate-800"
+                className="cursor-pointer rounded-[6px] border border-[var(--border-default)] px-2 py-1 text-[11px] text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-elevated)] disabled:opacity-50"
               >
                 Ignore
               </button>
@@ -79,7 +80,7 @@ export function PdfContextStrip({
               type="button"
               onClick={() => onAcceptPendingTabPdf(pendingTabPdf.url)}
               disabled={isDetectingPdf || isBusy}
-              className="rounded-md bg-sky-600 px-2 py-1 text-[11px] font-medium text-white hover:bg-sky-500 disabled:opacity-50"
+              className="cursor-pointer rounded-[6px] bg-[var(--bg-accent)] px-2 py-1 text-[11px] font-medium text-[var(--text-on-accent)] transition-colors hover:bg-[var(--bg-accent-hover)] disabled:opacity-50"
             >
               {isDetectingPdf ? 'Reading...' : 'Allow & Read'}
             </button>
@@ -88,70 +89,51 @@ export function PdfContextStrip({
       )}
 
       {loadedPdf ? (
-        <div className="flex items-center justify-between gap-2">
-          <div className="flex min-w-0 items-center gap-2">
-            <FileText className="h-4 w-4 shrink-0 text-sky-400" />
-            <div className="min-w-0">
-              <p className="truncate text-xs font-medium text-slate-100">
-                {loadedPdf.fileName}
-              </p>
-              <div className="flex items-center gap-2 text-[11px] text-slate-400">
-                <span>{formatFileSize(loadedPdf.sizeBytes)}</span>
-                {isPdfSynced ? (
-                  <span className="inline-flex items-center gap-1 text-emerald-400">
-                    <CheckCircle2 className="h-3 w-3" />
-                    Synced with {activeProviderLabel}
-                  </span>
-                ) : (
-                  <span className="text-slate-400">Uploads on first message</span>
-                )}
-              </div>
+        <div className="flex min-w-0 items-center gap-2">
+          <FileText className="h-4 w-4 shrink-0 text-[var(--icon-brand)]" />
+          <div className="flex min-w-0 flex-1 flex-col gap-[2px]">
+            <p
+              title={loadedPdf.fileName}
+              className="truncate text-[12px] font-medium leading-[16px] text-[var(--text-primary)]"
+            >
+              {loadedPdf.fileName}
+            </p>
+            <div className="flex items-center gap-2 text-[11px] leading-[16px] text-[var(--text-muted)]">
+              <span className="shrink-0">
+                {formatFileSize(loadedPdf.sizeBytes)}
+              </span>
+              {isPdfSynced ? (
+                <span className="inline-flex items-center gap-1 text-[var(--status-emerald)]">
+                  <CheckCircle2 className="h-3 w-3 shrink-0" />
+                  Synced with {activeProviderLabel}
+                </span>
+              ) : (
+                <span>Uploads on first message</span>
+              )}
             </div>
-          </div>
-
-          <div className="flex shrink-0 items-center gap-1">
-            <button
-              type="button"
-              onClick={onCheckActiveTab}
-              disabled={isDetectingPdf || isSending}
-              title="Read PDF from active tab (asks permission)"
-              className="rounded-md p-1.5 text-slate-400 hover:bg-slate-800 hover:text-slate-100"
-            >
-              <RefreshCw
-                className={`h-3.5 w-3.5 ${isDetectingPdf ? 'animate-spin' : ''}`}
-              />
-            </button>
-            <button
-              type="button"
-              onClick={() => fileInputRef.current?.click()}
-              disabled={isSending}
-              title="Pick a local PDF"
-              className="rounded-md p-1.5 text-slate-400 hover:bg-slate-800 hover:text-slate-100"
-            >
-              <Upload className="h-3.5 w-3.5" />
-            </button>
           </div>
         </div>
       ) : !pendingTabPdf ? (
         <div className="flex items-center justify-between gap-2">
-          <p className="text-xs text-slate-400">
+          <p className="min-w-0 flex-1 text-[11px] leading-[15px] text-[var(--text-muted)]">
             {isDetectingPdf
               ? 'Reading PDF from active tab...'
-              : (pdfLoadError ?? 'No PDF detected on this tab.')}
+              : (pdfLoadError ??
+                'Current tab is not a PDF. Check tab or pick a file.')}
           </p>
           <div className="flex shrink-0 items-center gap-1">
             <button
               type="button"
               onClick={onCheckActiveTab}
               disabled={isDetectingPdf}
-              className="rounded-md border border-slate-700 px-2 py-1 text-[11px] text-slate-200 hover:bg-slate-800"
+              className="cursor-pointer rounded-[6px] border border-[var(--border-default)] px-[8px] py-[4px] text-[11px] font-medium text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-elevated)] disabled:opacity-50"
             >
               Check Tab
             </button>
             <button
               type="button"
               onClick={() => fileInputRef.current?.click()}
-              className="rounded-md bg-sky-600 px-2 py-1 text-[11px] font-medium text-white hover:bg-sky-500"
+              className="cursor-pointer rounded-[6px] bg-[var(--bg-accent)] px-[8px] py-[4px] text-[11px] font-medium text-[var(--text-on-accent)] transition-colors hover:bg-[var(--bg-accent-hover)]"
             >
               Pick PDF
             </button>

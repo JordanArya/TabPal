@@ -38,27 +38,31 @@ export function MessageThread({
   }, [messages.length, streamingReply]);
 
   return (
-    <main className="flex-1 overflow-y-auto px-3 py-3">
+    <main className="flex-1 overflow-y-auto px-[12px] py-[12px]">
       {messages.length === 0 && !streamingReply ? (
         <div className="flex h-full flex-col items-center justify-center text-center">
-          <Sparkles className="mb-2 h-7 w-7 text-sky-400/80" />
-          <h2 className="text-sm font-medium text-slate-200">
-            Ask {activeProviderLabel} about your PDF
-          </h2>
-          <p className="mt-1 max-w-[260px] text-xs text-slate-400">
-            The full PDF is uploaded once per conversation and reused
-            automatically for follow-ups.
-          </p>
+          <div className="pb-1">
+            <Sparkles className="h-[28px] w-[28px] text-[var(--icon-brand)] opacity-80" />
+          </div>
+          <div className="flex flex-col items-center gap-[6px]">
+            <h2 className="text-[14px] font-medium leading-[20px] text-[var(--text-secondary)]">
+              Ask {activeProviderLabel} about your PDF
+            </h2>
+            <p className="max-w-[240px] text-[12px] leading-[16px] text-[var(--text-muted)]">
+              The full PDF is uploaded once per conversation and reused
+              automatically for follow-ups.
+            </p>
+          </div>
 
           {hasLoadedPdf && (
-            <div className="mt-4 flex w-full flex-col gap-1.5">
+            <div className="mt-6 flex w-full flex-col gap-2">
               {QUICK_PROMPTS.map((suggestion) => (
                 <button
                   key={suggestion}
                   type="button"
                   disabled={isSending}
                   onClick={() => onSelectQuickPrompt(suggestion)}
-                  className="rounded-lg border border-slate-800 bg-slate-900/70 px-3 py-2 text-left text-xs text-slate-300 transition hover:border-slate-700 hover:bg-slate-800/80"
+                  className="w-full cursor-pointer rounded-[8px] border border-[var(--border-subtle)] bg-[var(--chip-bg)] px-[12px] py-[8px] text-left text-[12px] leading-[16px] text-[var(--text-body-muted)] transition-colors hover:border-[var(--border-default)] hover:bg-[var(--chip-hover-bg)] hover:text-[var(--text-primary)] disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   {suggestion}
                 </button>
@@ -67,7 +71,7 @@ export function MessageThread({
           )}
         </div>
       ) : (
-        <div className="flex flex-col gap-3">
+        <div className="flex flex-col gap-[12px]">
           {messages.map((message) => (
             <div
               key={message.id}
@@ -76,10 +80,10 @@ export function MessageThread({
               }`}
             >
               <div
-                className={`min-w-0 max-w-[92%] break-words rounded-xl px-3 py-2 text-xs leading-relaxed ${
+                className={`min-w-0 max-w-[92%] break-words rounded-[12px] px-[12px] py-[8px] text-[12px] leading-[19.5px] ${
                   message.role === 'user'
-                    ? 'bg-sky-600 text-white'
-                    : 'overflow-x-hidden border border-slate-800 bg-slate-900/90 text-slate-100'
+                    ? 'bg-[var(--bg-accent)] text-[var(--text-on-accent)]'
+                    : 'overflow-x-hidden border border-[var(--border-subtle)] bg-[var(--bg-card)] text-[var(--text-primary)]'
                 }`}
               >
                 {message.role === 'assistant' ? (
@@ -97,21 +101,21 @@ export function MessageThread({
 
           {streamingReply && (
             <div className="flex flex-col items-start">
-              <div className="min-w-0 max-w-[92%] overflow-x-hidden break-words rounded-xl border border-slate-800 bg-slate-900/90 px-3 py-2 text-xs leading-relaxed text-slate-100">
+              <div className="min-w-0 max-w-[92%] overflow-x-hidden break-words rounded-[12px] border border-[var(--border-subtle)] bg-[var(--bg-card)] px-[12px] py-[8px] text-[12px] leading-[19.5px] text-[var(--text-primary)]">
                 <SanitizedHtmlContent html={streamingReply} />
               </div>
             </div>
           )}
 
           {statusText && (
-            <div className="flex items-center gap-2 text-xs text-slate-400">
-              <Loader2 className="h-3.5 w-3.5 animate-spin text-sky-400" />
+            <div className="flex items-center gap-2 text-[12px] text-[var(--text-muted)]">
+              <Loader2 className="h-3.5 w-3.5 animate-spin text-[var(--accent-highlight)]" />
               <span>{statusText}</span>
             </div>
           )}
 
           {requestError && (
-            <div className="rounded-lg border border-rose-500/30 bg-rose-500/10 px-3 py-2 text-xs text-rose-200">
+            <div className="rounded-[8px] border border-[var(--danger-border)] bg-[var(--danger-bg)] px-[12px] py-[8px] text-[12px] text-[var(--danger-text)]">
               {requestError}
             </div>
           )}
