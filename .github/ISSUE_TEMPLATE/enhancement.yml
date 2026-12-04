@@ -1,0 +1,76 @@
+name: Enhancement Request
+description: Propose a UI/UX redesign, feature enhancement, or architecture improvement for TabPal
+title: "feat(ui): "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Use this template to propose and track an enhancement or UI/UX redesign in **TabPal**.
+
+  - type: textarea
+    id: overview
+    attributes:
+      label: Overview & User Story
+      description: Describe what is changing and who benefits.
+      placeholder: |
+        **As a** TabPal user,
+        **I want** ...,
+        **So that** ...
+    validations:
+      required: true
+
+  - type: textarea
+    id: design_reference
+    attributes:
+      label: Design Reference (Figma / Mockups)
+      description: Link relevant Figma screens, color tokens, or interactive prototypes.
+      placeholder: |
+        - Figma Prototype: https://www.figma.com/design/...
+        - Color Palette / Tokens: https://www.figma.com/design/...
+    validations:
+      required: false
+
+  - type: textarea
+    id: hci_rationale
+    attributes:
+      label: HCI & UX Rationale
+      description: Cite applicable HCI laws, accessibility goals (WCAG), or usability heuristics justifying the change.
+      placeholder: |
+        - **Fitts's Law / Hick's Law / Gestalt Principles / Shneiderman's 8 Golden Rules:** ...
+        - **Accessibility (WCAG 2.1 AA):** ...
+    validations:
+      required: false
+
+  - type: textarea
+    id: target_files
+    attributes:
+      label: Target Files / Scope
+      description: List the key files or components expected to be created, modified, or removed.
+      placeholder: |
+        - `entrypoints/sidepanel/App.tsx`
+        - `entrypoints/sidepanel/style.css`
+        - `src/sidepanel/components/...`
+    validations:
+      required: false
+
+  - type: textarea
+    id: acceptance_criteria
+    attributes:
+      label: Acceptance Criteria
+      description: Provide concrete, testable checklist items that define "done".
+      placeholder: |
+        - [ ] Criterion 1
+        - [ ] Criterion 2
+        - [ ] `npm run typecheck` and `npm run build` pass without errors
+    validations:
+      required: true
+
+  - type: checkboxes
+    id: verification
+    attributes:
+      label: Pre-Merge Verification Checklist
+      options:
+        - label: Visual parity checked against Figma design (Dark & Light modes)
+        - label: Keyboard navigation and ARIA attributes verified
+        - label: Typecheck (`npm run typecheck`) and build (`npm run build`) pass
