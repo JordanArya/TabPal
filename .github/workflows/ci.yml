@@ -1,0 +1,154 @@
+name: CI/CD
+
+on:
+  push:
+    branches: [main, 'release/**']
+    tags: ['v*']
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ !startsWith(github.ref, 'refs/tags/') }}
+
+jobs:
+  build:
+    name: Build & Package
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Build unpacked (Edge)
+        run: npm run build
+
+      - name: Build unpacked (Chrome)
+        run: npm run build:chrome
+
+      - name: Package zip (Edge)
+        run: npm run zip
+
+      - name: Package zip (Chrome)
+        run: npm run zip:chrome
+
+      - name: Include CHANGELOG.md in release zips
+        run: |
+          for z in .output/*.zip; do
+            zip -u "$z" CHANGELOG.md
+          done
+
+      - name: Upload unpacked build (Edge)
+        uses: actions/upload-artifact@v4
+        with:
+          name: tabpal-edge-mv3-unpacked
+          path: .output/edge-mv3
+          include-hidden-files: true
+          if-no-files-found: error
+
+      - name: Upload unpacked build (Chrome)
+        uses: actions/upload-artifact@v4
+        with:
+          name: tabpal-chrome-mv3-unpacked
+          path: .output/chrome-mv3
+          include-hidden-files: true
+          if-no-files-found: error
+
+      - name: Upload release zips
+        uses: actions/upload-artifact@v4
+        with:
+          name: tabpal-extensions
+          path: .output/*.zip
+          include-hidden-files: true
+          if-no-files-found: error
+
+  release:
+    name: Publish GitHub Release
+    needs: build
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Download release zips
+        uses: actions/download-artifact@v4
+        with:
+          name: tabpal-extensions
+          path: dist
+
+      - name: Generate SHA-256 checksums
+        run: |
+          cd dist
+          sha256sum *.zip > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+
+      - name: Build release notes from CHANGELOG.md
+        env:
+          TAG_NAME: ${{ github.ref_name }}
+        run: |
+          VERSION_NO_V="${TAG_NAME#v}"
+          NOTES=$(awk -v tag="$TAG_NAME" -v ver="$VERSION_NO_V" '
+            index($0, "## [") == 1 {
+              if (found) exit
+              if (index($0, "## [" tag "]") == 1 || index($0, "## [" ver "]") == 1) {
+                found = 1
+                next
+              }
+            }
+            found { print }
+          ' CHANGELOG.md)
+
+          {
+            if [ -n "$NOTES" ]; then
+              printf '%s\n\n' "$NOTES"
+            fi
+            echo "## SHA-256 Checksums"
+            echo ""
+            echo '```text'
+            cat dist/SHA256SUMS.txt
+            echo '```'
+            echo ""
+            echo "### Verify your download"
+            echo ""
+            echo "**Windows (PowerShell):**"
+            echo '```powershell'
+            echo 'Get-FileHash <downloaded-file.zip> -Algorithm SHA256'
+            echo '```'
+            echo ""
+            echo "**macOS / Linux:**"
+            echo '```bash'
+            echo 'sha256sum -c SHA256SUMS.txt'
+            echo '```'
+          } > dist/RELEASE_BODY.md
+
+          cat dist/RELEASE_BODY.md
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            dist/*.zip
+            dist/SHA256SUMS.txt
+          body_path: dist/RELEASE_BODY.md
+          generate_release_notes: true
+          prerelease: ${{ contains(github.ref_name, '-') }}
