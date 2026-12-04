@@ -1,0 +1,37 @@
+name: Documentation / Housekeeping
+description: Update README, CHANGELOG, architecture docs, or repository configuration
+title: "docs: "
+labels: ["documentation"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Use this template for documentation updates, setup guides, screenshots, or repo maintenance tasks.
+
+  - type: textarea
+    id: summary
+    attributes:
+      label: What needs to be added or updated?
+      placeholder: Describe the documentation gap or maintenance task...
+    validations:
+      required: true
+
+  - type: textarea
+    id: target_files
+    attributes:
+      label: Target Files
+      placeholder: |
+        - `README.md`
+        - `CHANGELOG.md`
+    validations:
+      required: false
+
+  - type: textarea
+    id: acceptance_criteria
+    attributes:
+      label: Acceptance Criteria
+      placeholder: |
+        - [ ] Accurate against current codebase
+        - [ ] Links and commands verified
+    validations:
+      required: true

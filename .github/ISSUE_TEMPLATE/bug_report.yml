@@ -1,0 +1,72 @@
+name: Bug Report
+description: Report a UI bug, broken interaction, PDF loading problem, or unexpected behavior in TabPal
+title: "fix: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting a bug in **TabPal**. Please fill in the details below so it can be reproduced and fixed quickly.
+
+  - type: dropdown
+    id: browser
+    attributes:
+      label: Browser
+      options:
+        - Google Chrome
+        - Microsoft Edge
+        - Other Chromium-based browser
+    validations:
+      required: true
+
+  - type: dropdown
+    id: area
+    attributes:
+      label: Affected Area
+      options:
+        - Side Panel UI / Theme
+        - PDF Detection / Local Upload
+        - Conversation Sync / Storage
+        - Permissions / Active Tab
+        - Other
+    validations:
+      required: true
+
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: Clear, concise summary of the bug.
+      placeholder: Describe what went wrong...
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to Reproduce
+      placeholder: |
+        1. Open a PDF tab in Chrome/Edge
+        2. Open TabPal side panel
+        3. Click '...'
+        4. Observe error
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected_actual
+    attributes:
+      label: Expected vs. Actual Behavior
+      placeholder: |
+        **Expected:** ...
+        **Actual:** ...
+    validations:
+      required: true
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: Screenshots or Console Logs
+      description: Paste any DevTools console errors, screenshots, or stack traces.
+    validations:
+      required: false

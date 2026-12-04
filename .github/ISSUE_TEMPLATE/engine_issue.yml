@@ -1,0 +1,63 @@
+name: Provider / Engine Bridge Issue
+description: Report a DOM selector breakage, PDF attachment failure, streaming glitch, or background bridge error for Gemini, ChatGPT, or Claude
+title: "fix(adapter): "
+labels: ["bug", "provider-engine"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Use this template for **TabPal engine / provider adapter** issues (DOM selectors, file attachment, streaming response extraction, tab bridging, or service worker keep-alive).
+
+  - type: dropdown
+    id: provider
+    attributes:
+      label: Affected AI Provider
+      options:
+        - Gemini (gemini.google.com)
+        - ChatGPT (chatgpt.com)
+        - Claude (claude.ai)
+        - All Providers / Background Bridge
+    validations:
+      required: true
+
+  - type: dropdown
+    id: failure_stage
+    attributes:
+      label: Failure Stage
+      options:
+        - Tab detection / opening provider tab
+        - PDF chunk transfer or file attachment
+        - Prompt injection / send button trigger
+        - Streaming response observer / HTML extraction
+        - Conversation URL sync / reconciliation
+        - Service worker / keep-alive disconnect
+    validations:
+      required: true
+
+  - type: textarea
+    id: details
+    attributes:
+      label: Symptom & Root Cause Notes
+      description: Describe what broke (e.g., provider updated its composer DOM, file input selector not found, stuck streaming state).
+      placeholder: |
+        - Provider URL / account variant (e.g. `/u/1/app`, Custom GPT, Project)
+        - Observed failure or timeout
+    validations:
+      required: true
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: Console / Service Worker Logs or DOM Snippet
+      description: Paste relevant errors from the provider tab DevTools or extension background service worker.
+    validations:
+      required: false
+
+  - type: checkboxes
+    id: verification
+    attributes:
+      label: Verification Checklist
+      options:
+        - label: Reproduced against live provider web UI
+        - label: PDF upload, follow-up prompt, and conversation sync verified
+        - label: "`npm run typecheck` and extension builds pass"

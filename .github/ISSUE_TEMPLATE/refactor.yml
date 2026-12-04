@@ -1,0 +1,50 @@
+name: Minor Refactor / Cleanup
+description: Restructure code, improve naming/types, or reduce tech debt without changing user-facing behavior
+title: "refactor: "
+labels: ["refactor"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Use this template for behavior-preserving cleanups, extractions, typing improvements, or minor refactors.
+
+  - type: textarea
+    id: motivation
+    attributes:
+      label: Motivation & Scope
+      description: Explain what is messy, duplicated, or hard to maintain and what this refactor improves.
+      placeholder: |
+        - What problem exists in the current structure?
+        - Why is this worth refactoring now?
+    validations:
+      required: true
+
+  - type: textarea
+    id: target_files
+    attributes:
+      label: Target Files / Modules
+      placeholder: |
+        - `src/sidepanel/...`
+        - `src/domain/...`
+    validations:
+      required: true
+
+  - type: textarea
+    id: invariants
+    attributes:
+      label: Behavior Invariants (Must Not Change)
+      description: List key behaviors, contracts, or edge cases that must remain identical after the refactor.
+      placeholder: |
+        - Existing storage keys and schemas remain backward-compatible
+        - No regressions in keyboard navigation or theme persistence
+    validations:
+      required: true
+
+  - type: checkboxes
+    id: verification
+    attributes:
+      label: Verification Checklist
+      options:
+        - label: No unintended user-facing behavior changes
+        - label: "`npm run typecheck` passes"
+        - label: "`npm run build` and `npm run build:chrome` pass"
